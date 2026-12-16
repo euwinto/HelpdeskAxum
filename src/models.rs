@@ -211,6 +211,7 @@ pub struct Knowledge {
     pub application_id: i64,
     pub application_code: String,
     pub application_name: String,
+    pub menu: Option<String>,
     pub title: String,
     pub content: String,
     pub created_by: String,
@@ -222,9 +223,16 @@ pub struct Knowledge {
 pub struct KnowledgeList {
     pub rows: Vec<Knowledge>,
     pub applications: Vec<Application>,
+    pub menus: Vec<KnowledgeMenu>,
     pub query: TroubleQuery,
     pub total: i64,
     pub page: i64,
+}
+
+#[derive(Clone, Debug)]
+pub struct KnowledgeMenu {
+    pub application_id: i64,
+    pub name: String,
 }
 
 #[derive(Deserialize)]
@@ -232,6 +240,8 @@ pub struct KnowledgeForm {
     #[serde(default)]
     pub id: i64,
     pub application_id: i64,
+    #[serde(default)]
+    pub menu: String,
     pub title: String,
     pub content: String,
     pub csrf: String,

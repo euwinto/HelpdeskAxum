@@ -45,7 +45,7 @@ details.record-note[open] > summary { margin-bottom: .75rem; }
 .application-dialog::backdrop { background: rgb(14 33 31 / 55%); }
 .application-dialog form { display: grid; gap: .8rem; }
 .application-dialog :is(h2, p) { margin-top: 0; }
-.knowledge-table { min-width: 1120px; }
+.knowledge-table { min-width: 1280px; }
 .knowledge-content-cell { min-width: 18rem; max-width: 32rem; white-space: normal; line-height: 1.6; }
 .knowledge-content-cell > p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .knowledge-content-cell .knowledge-body { max-height: 24rem; overflow: auto; margin-top: .5rem; }

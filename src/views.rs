@@ -18,7 +18,7 @@ pub enum Page {
     TroubleForm(Option<Trouble>, Vec<Application>),
     TroubleDetail(Trouble),
     KnowledgeList(KnowledgeList),
-    KnowledgeForm(Option<Knowledge>, Vec<Application>),
+    KnowledgeForm(Option<Knowledge>, Vec<Application>, Vec<KnowledgeMenu>),
     KnowledgeDetail(Knowledge),
     TicketList(TicketList),
     TicketForm(Vec<Application>),
@@ -70,7 +70,7 @@ impl Page {
             .into(),
             Self::TroubleDetail(record) => format!("Catatan TS #{}", record.id),
             Self::KnowledgeList(_) => "Knowledge".into(),
-            Self::KnowledgeForm(row, _) => if row.is_some() {
+            Self::KnowledgeForm(row, _, _) => if row.is_some() {
                 "Edit knowledge"
             } else {
                 "Tambah knowledge"
@@ -291,7 +291,7 @@ fn content(who: &Identity, page: Page) -> AnyView {
         Page::TroubleForm(row,apps)=>crate::records_views::trouble_form(who,row,apps).into_any(),
         Page::TroubleDetail(row)=>crate::records_views::trouble_detail(who,row).into_any(),
         Page::KnowledgeList(list)=>crate::knowledge_views::list(who,list).into_any(),
-        Page::KnowledgeForm(row,apps)=>crate::knowledge_views::form(who,row,apps).into_any(),
+        Page::KnowledgeForm(row,apps,menus)=>crate::knowledge_views::form(who,row,apps,menus).into_any(),
         Page::KnowledgeDetail(row)=>crate::knowledge_views::detail(who,row).into_any(),
         Page::TicketList(list)=>crate::ticket_views::list(who,list).into_any(),
         Page::TicketForm(apps)=>crate::ticket_views::form(who,apps).into_any(),

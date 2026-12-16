@@ -46,6 +46,21 @@ for (const button of document.querySelectorAll('[data-open-application]')) {
   for (const close of dialog.querySelectorAll('[data-close-application]')) close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => button.focus());
 }
+for (const select of document.querySelectorAll('[data-knowledge-menu-app]')) {
+  const form = select.closest('form');
+  const input = form?.querySelector('[data-knowledge-menu-input]');
+  if (!input) continue;
+  const updateMenuOptions = () => {
+    const suffix = select.value || 'none';
+    const prefix = input.id === 'knowledge-create-menu' ? 'knowledge-menu-options-create-' : 'knowledge-menu-options-edit-';
+    input.setAttribute('list', `${prefix}${suffix}`);
+  };
+  updateMenuOptions();
+  select.addEventListener('change', () => {
+    input.value = '';
+    updateMenuOptions();
+  });
+}
 for (const editor of document.querySelectorAll('[data-knowledge-editor]')) {
   const input = editor.querySelector('textarea');
   const preview = editor.querySelector('[data-knowledge-preview]');
