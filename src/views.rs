@@ -12,7 +12,7 @@ pub enum Page {
     Menus(Vec<Menu>),
     MenuForm(Option<Menu>),
     Profile(bool),
-    Applications(Vec<Application>, String),
+    Applications(Vec<Application>, Vec<KnowledgeMenu>, String),
     ApplicationForm(Option<Application>),
     Troubles(TroubleList),
     TroubleForm(Option<Trouble>, Vec<Application>),
@@ -266,6 +266,7 @@ fn notice_text(code: &str) -> Option<&'static str> {
     match code {
         "saved" => Some("Perubahan berhasil disimpan."),
         "deleted" => Some("Knowledge berhasil dihapus."),
+        "menu_saved" => Some("Menu aplikasi berhasil ditambahkan."),
         "role_created" => Some(
             "Role berhasil dibuat. Pilih hak aksesnya di bawah ini; role baru belum memiliki akses menu.",
         ),
@@ -285,7 +286,7 @@ fn content(who: &Identity, page: Page) -> AnyView {
         Page::Menus(menus)=>menus_page(who,menus).into_any(),
         Page::MenuForm(menu)=>menu_form(who,menu).into_any(),
         Page::Profile(local_password)=>profile(who,local_password).into_any(),
-        Page::Applications(rows,query)=>crate::records_views::applications(who,rows,query).into_any(),
+        Page::Applications(rows,menus,query)=>crate::records_views::applications(who,rows,menus,query).into_any(),
         Page::ApplicationForm(row)=>crate::records_views::application_form(who,row).into_any(),
         Page::Troubles(list)=>crate::records_views::troubles(who,list).into_any(),
         Page::TroubleForm(row,apps)=>crate::records_views::trouble_form(who,row,apps).into_any(),

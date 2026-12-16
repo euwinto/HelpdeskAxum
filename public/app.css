@@ -45,12 +45,33 @@ details.record-note[open] > summary { margin-bottom: .75rem; }
 .application-dialog::backdrop { background: rgb(14 33 31 / 55%); }
 .application-dialog form { display: grid; gap: .8rem; }
 .application-dialog :is(h2, p) { margin-top: 0; }
-.knowledge-table { min-width: 1280px; }
+.application-menu-list { margin: 0 0 1rem; }
+.application-menu-list h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.application-menu-list ul { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.application-menu-list li { padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-soft); font-size: .85rem; }
 .knowledge-content-cell { min-width: 18rem; max-width: 32rem; white-space: normal; line-height: 1.6; }
 .knowledge-content-cell > p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .knowledge-content-cell .knowledge-body { max-height: 24rem; overflow: auto; margin-top: .5rem; }
 .knowledge-load-more { margin-top: .35rem; }
 .knowledge-load-more summary { min-height: 40px; width: fit-content; display: flex; align-items: center; color: var(--teal); cursor: pointer; font-size: .8rem; font-weight: 600; }
+@media (min-width: 1600px) {
+  .records-table.knowledge-table { min-width: 1280px; }
+}
+@media (max-width: 1599px) {
+  .records-table.knowledge-table { min-width: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
+  .knowledge-table thead { display: none; }
+  .knowledge-table tbody { display: grid; gap: .9rem; }
+  .knowledge-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .knowledge-table tbody tr:hover { background: var(--surface); }
+  .knowledge-table tbody td { min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  .knowledge-table tbody td::before { content: attr(data-label); display: block; margin-bottom: .3rem; color: var(--muted); font-size: .72rem; font-weight: 600; }
+  .knowledge-table .knowledge-title, .knowledge-table .knowledge-content-cell, .knowledge-table td:last-child { grid-column: 1 / -1; max-width: none; }
+  .knowledge-table .knowledge-title { min-width: 0; font-size: 1rem; }
+  .knowledge-table .knowledge-content-cell { min-width: 0; }
+  .knowledge-table .knowledge-content-cell .knowledge-body { max-height: 16rem; }
+  .knowledge-table td:last-child .row-actions { gap: .35rem; }
+  .knowledge-scroll { overflow-x: visible; }
+}
 .approval-dialog::backdrop { background: rgb(14 33 31 / 55%); }
 .approval-dialog form { display: grid; gap: .8rem; }
 .approval-dialog :is(h2, p) { margin: 0; }

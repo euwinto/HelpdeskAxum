@@ -195,6 +195,13 @@ pub struct ApplicationForm {
 }
 
 #[derive(Deserialize)]
+pub struct ApplicationMenuForm {
+    pub application_id: i64,
+    pub name: String,
+    pub csrf: String,
+}
+
+#[derive(Deserialize)]
 pub struct TroubleForm {
     #[serde(default)]
     pub id: i64,

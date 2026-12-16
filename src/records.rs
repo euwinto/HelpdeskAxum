@@ -72,6 +72,7 @@ pub fn routes() -> Router<AppState> {
         .route("/applications/new", get(application_new))
         .route("/applications/{id}/edit", get(application_edit))
         .route("/applications/save", post(application_save))
+        .route("/applications/menus/save", post(application_menu_save))
         .route("/applications/delete", post(application_delete))
         .route(TS, get(troubles_page))
         .route("/ts-helpdesk/export", get(export_troubles))
@@ -186,10 +187,21 @@ async fn applications_page(
                     .contains(&needle)
             })
             .collect();
+        let menus = db
+            .query(
+                "SELECT application_id,name FROM application_menus ORDER BY name",
+                &[],
+            )?
+            .into_iter()
+            .map(|r| KnowledgeMenu {
+                application_id: r.get(0),
+                name: r.get(1),
+            })
+            .collect();
         Ok(html(
             who,
             APPS,
-            Page::Applications(rows, query.q),
+            Page::Applications(rows, menus, query.q),
             query.notice,
         ))
     })
@@ -263,6 +275,25 @@ async fn application_save(
             )?;
         }
         Ok(saved(APPS))
+    })
+    .await
+}
+
+async fn application_menu_save(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Form(form): Form<ApplicationMenuForm>,
+) -> Result<Response, AppError> {
+    work(state, move |db| {
+        let who = require(db, &headers, APPS, true)?;
+        csrf(&who, &form.csrf)?;
+        application(db, form.application_id)?;
+        let name = text(&form.name, 1, 120, "Menu aplikasi")?;
+        db.execute(
+            "INSERT INTO application_menus(application_id,name) VALUES($1,$2) ON CONFLICT(application_id,name) DO NOTHING",
+            &[&form.application_id, &name],
+        )?;
+        Ok(Redirect::to("/applications?notice=menu_saved").into_response())
     })
     .await
 }

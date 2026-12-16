@@ -52,10 +52,10 @@ pub fn list(who: &Identity, list: KnowledgeList) -> impl IntoView {
         let preview=content_preview(&content,180);
         let delete_label=format!("Hapus knowledge '{}'?",k.title);
         view!{
-        <tr><td class="knowledge-title"><a href=format!("/knowledge/{}",k.id)>{k.title}</a></td><td><strong>{k.application_code}</strong><small class="cell-note">{k.application_name}</small></td>
-        <td>{k.menu.clone().unwrap_or_else(||"—".into())}</td><td class="knowledge-content-cell">{if long_content {view!{<p>{preview}</p>}.into_any()} else {formatted(&content).into_any()}}{long_content.then(||view!{<details class="knowledge-load-more"><summary>"Load more"</summary><div class="knowledge-body">{formatted(&content)}</div></details>})}</td>
-        <td>{k.created_by}<small class="cell-note">{k.created_at}</small></td><td>{k.updated_by}<small class="cell-note">{k.updated_at}</small></td>
-        <td><div class="row-actions"><a class="text-button" href=format!("/knowledge/{}",k.id)>"Baca"</a>{edit.then(||view!{<a class="text-button" href=format!("/knowledge/{}/edit",k.id)>"Edit"</a>{delete_form("/knowledge/delete",k.id,&token,delete_label)}})}</div></td></tr>
+        <tr><td class="knowledge-title" data-label="Judul"><a href=format!("/knowledge/{}",k.id)>{k.title}</a></td><td data-label="Aplikasi"><strong>{k.application_code}</strong><small class="cell-note">{k.application_name}</small></td>
+        <td data-label="Menu">{k.menu.clone().unwrap_or_else(||"—".into())}</td><td class="knowledge-content-cell" data-label="Isi knowledge">{if long_content {view!{<p>{preview}</p>}.into_any()} else {formatted(&content).into_any()}}{long_content.then(||view!{<details class="knowledge-load-more"><summary>"Load more"</summary><div class="knowledge-body">{formatted(&content)}</div></details>})}</td>
+        <td data-label="Dibuat oleh">{k.created_by}<small class="cell-note">{k.created_at}</small></td><td data-label="Diubah oleh">{k.updated_by}<small class="cell-note">{k.updated_at}</small></td>
+        <td data-label="Tindakan"><div class="row-actions"><a class="text-button" href=format!("/knowledge/{}",k.id)>"Baca"</a>{edit.then(||view!{<a class="text-button" href=format!("/knowledge/{}/edit",k.id)>"Edit"</a>{delete_form("/knowledge/delete",k.id,&token,delete_label)}})}</div></td></tr>
     }}).collect_view();
     let prev = (list.page > 1).then(|| page_url(&list.query, list.page - 1));
     let next = (list.page * 50 < list.total).then(|| page_url(&list.query, list.page + 1));
@@ -81,8 +81,8 @@ pub fn list(who: &Identity, list: KnowledgeList) -> impl IntoView {
             <div class="field"><label for="knowledge-search">"Cari knowledge"</label><input id="knowledge-search" type="search" name="q" maxlength="100" value=list.query.q placeholder="Judul, isi, menu, atau aplikasi"/></div>
             <div class="field"><label for="knowledge-filter">"Filter aplikasi"</label><select id="knowledge-filter" name="application_id"><option value="0">"Semua aplikasi"</option>{apps}</select></div>
             <div class="filter-actions"><button class="button secondary" type="submit">"Terapkan filter"</button><a href="/knowledge" class="text-button">"Reset"</a></div>
-        </form><p class="mobile-table-hint">"Geser tabel untuk melihat seluruh kolom."</p>
-        <div class="table-scroll" role="region" aria-label="Daftar knowledge" tabindex="0"><table class="records-table knowledge-table"><thead><tr><th scope="col">"Judul"</th><th scope="col">"Aplikasi"</th><th scope="col">"Menu"</th><th scope="col">"Isi knowledge"</th><th scope="col">"Pembuat / waktu dibuat"</th><th scope="col">"Pengubah / waktu diubah"</th><th scope="col">"Tindakan"</th></tr></thead><tbody>{rows}</tbody></table></div>
+        </form><p class="mobile-table-hint">"Daftar berubah menjadi kartu di layar sempit."</p>
+        <div class="table-scroll knowledge-scroll" role="region" aria-label="Daftar knowledge" tabindex="0"><table class="records-table knowledge-table"><thead><tr><th scope="col">"Judul"</th><th scope="col">"Aplikasi"</th><th scope="col">"Menu"</th><th scope="col">"Isi knowledge"</th><th scope="col">"Pembuat / waktu dibuat"</th><th scope="col">"Pengubah / waktu diubah"</th><th scope="col">"Tindakan"</th></tr></thead><tbody>{rows}</tbody></table></div>
         {empty.then(||view!{<div class="empty-state"><h2>"Knowledge belum ditemukan"</h2><p>"Tambahkan knowledge pertama atau sesuaikan pencarian."</p></div>})}
         <nav class="records-pagination" aria-label="Halaman knowledge"><p>{format!("Halaman {} · waktu UTC+7",list.page)}</p><div class="row-actions">{prev.map(|u|view!{<a href=u class="button secondary">"Sebelumnya"</a>})}{next.map(|u|view!{<a href=u class="button secondary">"Berikutnya"</a>})}</div></nav></section>
     }

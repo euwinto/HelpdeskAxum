@@ -5,15 +5,22 @@ use crate::{
 };
 use leptos::prelude::*;
 
-pub fn applications(who: &Identity, rows: Vec<Application>, query: String) -> impl IntoView {
+pub fn applications(
+    who: &Identity,
+    rows: Vec<Application>,
+    menus: Vec<KnowledgeMenu>,
+    query: String,
+) -> impl IntoView {
     let edit = who.can_edit("/applications");
     let empty = rows.is_empty();
     let count = rows.len();
     let content=rows.into_iter().map(|app|{
         let edit_dialog=edit.then(||application_edit_dialog(who,&app));
+        let app_menus=menus.iter().filter(|menu|menu.application_id==app.id).map(|menu|menu.name.clone()).collect();
+        let menu_dialog=edit.then(||application_menu_dialog(who,&app,app_menus));
         view!{
         <tr><td><strong>{app.code.clone()}</strong></td><td>{app.name.clone()}</td><td>{status(app.active)}</td><td>{app.records}" catatan"</td><td><div class="row-actions">
-            {edit_dialog}
+            {menu_dialog}{edit_dialog}
             {(edit && app.records==0).then(||delete_form("/applications/delete",app.id,&who.csrf,format!("Hapus aplikasi {}?",app.code)))}</div></td></tr>
     }}).collect_view();
     view! {
@@ -24,6 +31,44 @@ pub fn applications(who: &Identity, rows: Vec<Application>, query: String) -> im
             {empty.then(||view!{<div class="empty-state"><h2>"Aplikasi belum ditemukan"</h2><p>"Tambahkan aplikasi pertama atau gunakan kata pencarian lain."</p></div>})}
             <p class="panel-footnote">"Aplikasi yang sudah dipakai dalam TS, Knowledge atau tiket tidak dapat dihapus. Nonaktifkan untuk menghentikan pemakaian pada catatan baru."</p>
         </section>
+    }
+}
+
+fn application_menu_dialog(
+    who: &Identity,
+    app: &Application,
+    menus: Vec<String>,
+) -> impl IntoView + use<> {
+    let dialog_id = format!("application-menus-{}", app.id);
+    let title_id = format!("{dialog_id}-title");
+    let name_id = format!("{dialog_id}-name");
+    let empty = menus.is_empty();
+    let items = menus
+        .into_iter()
+        .map(|name| view! {<li>{name}</li>})
+        .collect_view();
+    view! {
+        <button type="button" class="text-button" data-open-application-menu=dialog_id.clone()
+            aria-haspopup="dialog" aria-controls=dialog_id.clone()
+            aria-label=format!("Kelola Menu aplikasi {}",app.code)>"Menu"</button>
+        <dialog class="panel application-dialog" id=dialog_id aria-labelledby=title_id.clone()>
+            <div class="knowledge-dialog-heading"><div><span class="section-index">{format!("{} / Menu aplikasi",app.code)}</span>
+                <h2 id=title_id.clone()>{format!("Menu untuk {}",app.name)}</h2>
+                <p class="field-hint">"Menu ini hanya terhubung ke aplikasi ini dan akan tersedia di form Knowledge."</p>
+            </div><button type="button" class="button secondary" data-close-application-menu aria-label="Tutup modal">"Tutup"</button></div>
+            <section class="application-menu-list"><h3>"Menu terdaftar"</h3>
+                {empty.then(||view!{<p class="field-hint">"Belum ada menu untuk aplikasi ini."</p>})}
+                {(!empty).then(||view!{<ul>{items}</ul>})}
+            </section>
+            <form action="/applications/menus/save" method="post" data-popup-validation>
+                {csrf(&who.csrf)}<input type="hidden" name="application_id" value=app.id/>
+                <div class="field"><label for=name_id.clone()>"Tambah menu aplikasi"</label>
+                    <input id=name_id name="name" required maxlength="120" placeholder="Contoh: Laporan" autocomplete="off"/>
+                </div>
+                <div class="form-actions"><button type="button" class="button secondary" data-close-application-menu>"Batal"</button>
+                    <button type="submit" class="button primary">"Tambah menu"</button></div>
+            </form>
+        </dialog>
     }
 }
 
