@@ -158,7 +158,7 @@ fn render(view: impl IntoView) -> String {
     view.into_view().to_html()
 }
 
-pub(crate) fn csrf(value: &str) -> impl IntoView {
+pub(crate) fn csrf(value: &str) -> impl IntoView + use<> {
     view! { <input type="hidden" name="csrf" value=value.to_owned()/> }
 }
 
@@ -337,7 +337,7 @@ pub(crate) fn delete_form(
     id: i64,
     token: &str,
     label: String,
-) -> impl IntoView {
+) -> impl IntoView + use<> {
     view! {
         <form method="post" action=action class="inline-form" data-confirm=label.clone()>
             {csrf(token)}<input type="hidden" name="id" value=id/>

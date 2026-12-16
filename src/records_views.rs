@@ -27,7 +27,7 @@ pub fn applications(who: &Identity, rows: Vec<Application>, query: String) -> im
     }
 }
 
-fn application_edit_dialog(who: &Identity, app: &Application) -> impl IntoView {
+fn application_edit_dialog(who: &Identity, app: &Application) -> impl IntoView + use<> {
     let dialog_id = format!("application-edit-{}", app.id);
     let title_id = format!("{dialog_id}-title");
     let code_id = format!("{dialog_id}-code");
