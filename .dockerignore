@@ -1,0 +1,11 @@
+.git
+.env
+.local
+.tools
+.template-source
+target
+node_modules
+data
+tests
+examples
+*.dump

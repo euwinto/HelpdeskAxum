@@ -1,0 +1,10 @@
+/target/
+/.tools/
+/.template-source/
+/.local/
+/data/
+/node_modules/
+/test-results/
+/.env
+/*.dump
+

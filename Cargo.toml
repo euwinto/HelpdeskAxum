@@ -1,0 +1,29 @@
+[package]
+name = "helpdesk"
+version = "0.1.0"
+edition = "2024"
+license = "Unlicense"
+
+[dependencies]
+leptos = { version = "0.8", features = ["ssr"] }
+axum = { version = "0.8", features = ["form", "query"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+serde = { version = "1", features = ["derive"] }
+postgres = "0.19"
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+r2d2 = "0.8"
+r2d2_postgres = "0.18"
+dotenvy = "0.15"
+argon2 = "0.5"
+rand_core = { version = "0.6", features = ["getrandom"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+url = "2"
+tower-http = { version = "0.6", features = ["fs", "set-header", "limit"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+

@@ -1,0 +1,81 @@
+const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+async function login(page,email='admin@example.test',password='Admin-e2e-password!42'){
+  await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Masuk ke workspace'}).click();await expect(page).not.toHaveURL(/\/login/);
+}
+test('knowledge long content, bold, application references and author/editor permissions',async({page,browser})=>{
+  test.setTimeout(240000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await login(page);
+  await page.getByRole('navigation').getByRole('link',{name:/Knowledge/}).click();
+  await expect(page.getByRole('heading',{name:'Knowledge belum ditemukan'})).toBeVisible();
+  await page.getByRole('link',{name:'+ Tambah knowledge',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Simpan knowledge'})).toBeDisabled();
+  await page.getByRole('link',{name:'Tambah aplikasi',exact:true}).click();
+  await page.getByLabel('Kode aplikasi',{exact:true}).fill('KNOW-QA');
+  await page.getByLabel('Nama aplikasi',{exact:true}).fill('Aplikasi knowledge uji otomatis');
+  await page.getByRole('button',{name:'Simpan aplikasi'}).click();
+  const appEdit=await page.getByRole('row').filter({hasText:'KNOW-QA'}).getByRole('link',{name:'Edit aplikasi KNOW-QA'}).getAttribute('href');
+  const appId=appEdit.split('/')[2];
+  await page.goto('/knowledge/new');
+  await page.getByLabel('Aplikasi',{exact:true}).selectOption(appId);
+  await page.getByLabel('Judul knowledge',{exact:true}).fill('Panduan login aplikasi');
+  const content=page.getByLabel('Isi knowledge',{exact:true});
+  await content.fill('Penting\n<script>window.__knowledgeXss=true</script>');
+  await content.evaluate(el=>el.setSelectionRange(0,7));
+  await page.getByRole('button',{name:'Bold teks yang dipilih'}).click();
+  await expect(content).toHaveValue('**Penting**\n<script>window.__knowledgeXss=true</script>');
+  await page.getByText('Pratinjau knowledge',{exact:true}).click();
+  await expect(page.locator('[data-knowledge-preview] strong')).toHaveText('Penting');
+  expect(await page.evaluate(()=>window.__knowledgeXss)).toBeUndefined();
+  await content.press('Control+b');
+  await expect(content).toHaveValue('****Penting****\n<script>window.__knowledgeXss=true</script>');
+  const longContent='**Penting**\n<script>window.__knowledgeXss=true</script>\n'+'Panduan panjang. '.repeat(5000)+'Penutup';
+  await content.fill(longContent);
+  await page.getByRole('button',{name:'Simpan knowledge'}).click();
+  await expect(page).toHaveURL(/\/knowledge\/\d+$/);
+  const detail=new URL(page.url()).pathname;
+  await expect(page.locator('.knowledge-body strong')).toHaveText('Penting');
+  await expect(page.locator('.knowledge-body')).toContainText('Panduan panjang.');
+  expect(await page.evaluate(()=>window.__knowledgeXss)).toBeUndefined();
+  await expect(page.locator('.record-summary')).toContainText('Administrator');
+  await page.getByRole('link',{name:'Kembali ke Knowledge'}).click();
+  await page.getByLabel('Cari knowledge',{exact:true}).fill('Panduan login');
+  await page.getByLabel('Filter aplikasi',{exact:true}).selectOption(appId);
+  await page.getByRole('button',{name:'Terapkan filter'}).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody')).toContainText('Administrator');
+  await page.getByLabel('Cari knowledge',{exact:true}).fill('tidak-ada-hasil-knowledge');
+  await page.getByRole('button',{name:'Terapkan filter'}).click();
+  await expect(page.getByRole('heading',{name:'Knowledge belum ditemukan'})).toBeVisible();
+  await page.getByRole('link',{name:'Reset',exact:true}).click();
+  await page.goto(appEdit);const csrf=await page.locator('main input[name=csrf]').inputValue();
+  expect((await page.request.post('/applications/delete',{maxRedirects:0,form:{id:appId,csrf}})).status()).toBe(422);
+  expect((await page.request.post('/knowledge/save',{maxRedirects:0,form:{id:detail.split('/')[2],application_id:appId,title:'forged',content:'forged',csrf:'bad'}})).status()).toBe(403);
+  await page.goto('/roles/new');await page.getByLabel('Nama role',{exact:true}).fill('Knowledge reader QA');await page.getByLabel('Deskripsi tanggung jawab').fill('Fixture uji knowledge');await page.getByRole('button',{name:'Simpan role'}).click();
+  const roleEdit=new URL(page.url()).pathname;const roleId=roleEdit.split('/')[2];
+  await page.getByLabel('Tampilkan Knowledge',{exact:true}).check();await page.getByRole('button',{name:'Simpan hak akses'}).click();
+  await page.goto('/users/new');await page.getByLabel('Nama lengkap').fill('Editor Knowledge QA');await page.getByLabel('Alamat email').fill('knowledge-reader@example.test');await page.getByLabel('Role',{exact:true}).selectOption(roleId);await page.getByLabel('Password awal').fill('Knowledge-reader!42');await page.getByRole('button',{name:'Simpan user'}).click();
+  const context=await browser.newContext();const reader=await context.newPage();await login(reader,'knowledge-reader@example.test','Knowledge-reader!42');
+  await expect(reader).toHaveURL(/\/knowledge$/);await reader.goto(detail);await expect(reader.getByRole('link',{name:'Edit knowledge',exact:true})).toHaveCount(0);
+  expect((await reader.goto(detail+'/edit')).status()).toBe(403);expect((await reader.goto('/knowledge/new')).status()).toBe(403);
+  await reader.goto('/profile');const readerCsrf=await reader.locator('main input[name=csrf]').first().inputValue();
+  expect((await reader.request.post('/knowledge/save',{maxRedirects:0,form:{id:detail.split('/')[2],application_id:appId,title:'forged',content:'forged',csrf:readerCsrf}})).status()).toBe(403);
+  await page.goto(roleEdit);await page.getByLabel('Edit Knowledge',{exact:true}).check();await page.getByRole('button',{name:'Simpan hak akses'}).click();
+  await reader.goto(detail+'/edit');await expect(reader.getByLabel('Isi knowledge',{exact:true})).toHaveValue(longContent);
+  await reader.getByLabel('Judul knowledge',{exact:true}).fill('Panduan login diperbarui');await reader.getByLabel('Isi knowledge',{exact:true}).fill('**Solusi baru**\nLangkah pertama\nLangkah kedua');await reader.getByRole('button',{name:'Simpan knowledge'}).click();
+  await expect(reader.locator('.record-summary')).toContainText('Administrator');await expect(reader.locator('.record-summary')).toContainText('Editor Knowledge QA');await expect(reader.locator('.knowledge-body strong')).toHaveText('Solusi baru');
+  await page.goto('/knowledge');await expect(page.locator('tbody')).toContainText('Editor Knowledge QA');
+  await page.goto(appEdit);await page.getByLabel('Aplikasi aktif',{exact:true}).uncheck();await page.getByRole('button',{name:'Simpan aplikasi'}).click();
+  await page.goto('/knowledge/new');await expect(page.getByRole('button',{name:'Simpan knowledge'})).toBeDisabled();
+  expect((await page.request.post('/knowledge/save',{maxRedirects:0,form:{application_id:appId,title:'Inactive',content:'Rejected',csrf}})).status()).toBe(422);
+  await reader.goto(detail+'/edit');await expect(reader.getByLabel('Aplikasi',{exact:true})).toHaveValue(appId);
+  await reader.getByRole('link',{name:'Batal',exact:true}).click();await expect(reader).toHaveURL(/\/knowledge$/);
+  fs.mkdirSync('.local/screenshots',{recursive:true});
+  for(const width of [375,768,1024,1440]){
+    await page.setViewportSize({width,height:900});
+    for(const [route,name] of [['/knowledge','knowledge-list'],[detail,'knowledge-detail'],[detail+'/edit','knowledge-editor']]){
+      await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.screenshot({path:`.local/screenshots/${name}-${width}.png`,fullPage:true});
+    }
+  }
+  await context.close();expect(errors).toEqual([]);
+});

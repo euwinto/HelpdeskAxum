@@ -1,0 +1,12 @@
+{
+  "name": "helpdesk-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "node node_modules/@playwright/test/cli.js test",
+    "test:ui": "node node_modules/@playwright/test/cli.js test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0"
+  }
+}
+
