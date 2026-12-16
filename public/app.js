@@ -39,6 +39,13 @@ for (const button of document.querySelectorAll('[data-open-knowledge]')) {
   for (const close of dialog.querySelectorAll('[data-close-knowledge]')) close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => button.focus());
 }
+for (const button of document.querySelectorAll('[data-open-application]')) {
+  const dialog = document.getElementById(button.dataset.openApplication);
+  if (!dialog) continue;
+  button.addEventListener('click', () => dialog.showModal());
+  for (const close of dialog.querySelectorAll('[data-close-application]')) close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => button.focus());
+}
 for (const editor of document.querySelectorAll('[data-knowledge-editor]')) {
   const input = editor.querySelector('textarea');
   const preview = editor.querySelector('[data-knowledge-preview]');

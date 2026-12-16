@@ -1,4 +1,4 @@
-use crate::{models::*, views::csrf};
+use crate::{models::*, views::{csrf, delete_form}};
 use leptos::prelude::*;
 
 pub fn formatted(value: &str) -> impl IntoView + use<> {
@@ -14,6 +14,14 @@ pub fn formatted(value: &str) -> impl IntoView + use<> {
     parts.push(rest.to_owned().into_any());
     parts.collect_view()
 }
+fn content_preview(value: &str, limit: usize) -> String {
+    let compact = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut preview = compact.chars().take(limit).collect::<String>();
+    if compact.chars().count() > limit {
+        preview.push('…');
+    }
+    preview
+}
 fn page_url(q: &TroubleQuery, page: i64) -> String {
     let mut u = url::Url::parse("http://localhost/knowledge").expect("static URL");
     u.query_pairs_mut()
@@ -28,11 +36,18 @@ pub fn list(who: &Identity, list: KnowledgeList) -> impl IntoView {
     let no_apps = !list.applications.iter().any(|a| a.active);
     let apps=list.applications.iter().cloned().map(|a|view!{<option value=a.id selected=list.query.application_id==Some(a.id)>{format!("{} - {}",a.code,a.name)}</option>}).collect_view();
     let modal_apps=list.applications.into_iter().filter(|a| a.active).map(|a|view!{<option value=a.id>{format!("{} - {}",a.code,a.name)}</option>}).collect_view();
-    let rows=list.rows.into_iter().map(|k|view!{
+    let token = who.csrf.clone();
+    let rows=list.rows.into_iter().map(|k|{
+        let content=k.content.clone();
+        let long_content=content.split_whitespace().collect::<Vec<_>>().join(" ").chars().count()>180;
+        let preview=content_preview(&content,180);
+        let delete_label=format!("Hapus knowledge '{}'?",k.title);
+        view!{
         <tr><td class="knowledge-title"><a href=format!("/knowledge/{}",k.id)>{k.title}</a></td><td><strong>{k.application_code}</strong><small class="cell-note">{k.application_name}</small></td>
+        <td class="knowledge-content-cell">{if long_content {view!{<p>{preview}</p>}.into_any()} else {formatted(&content).into_any()}}{long_content.then(||view!{<details class="knowledge-load-more"><summary>"Load more"</summary><div class="knowledge-body">{formatted(&content)}</div></details>})}</td>
         <td>{k.created_by}<small class="cell-note">{k.created_at}</small></td><td>{k.updated_by}<small class="cell-note">{k.updated_at}</small></td>
-        <td><div class="row-actions"><a class="text-button" href=format!("/knowledge/{}",k.id)>"Baca"</a>{edit.then(||view!{<a class="text-button" href=format!("/knowledge/{}/edit",k.id)>"Edit"</a>})}</div></td></tr>
-    }).collect_view();
+        <td><div class="row-actions"><a class="text-button" href=format!("/knowledge/{}",k.id)>"Baca"</a>{edit.then(||view!{<a class="text-button" href=format!("/knowledge/{}/edit",k.id)>"Edit"</a>{delete_form("/knowledge/delete",k.id,&token,delete_label)}})}</div></td></tr>
+    }}).collect_view();
     let prev = (list.page > 1).then(|| page_url(&list.query, list.page - 1));
     let next = (list.page * 50 < list.total).then(|| page_url(&list.query, list.page + 1));
     view! {
@@ -57,7 +72,7 @@ pub fn list(who: &Identity, list: KnowledgeList) -> impl IntoView {
             <div class="field"><label for="knowledge-filter">"Filter aplikasi"</label><select id="knowledge-filter" name="application_id"><option value="0">"Semua aplikasi"</option>{apps}</select></div>
             <div class="filter-actions"><button class="button secondary" type="submit">"Terapkan filter"</button><a href="/knowledge" class="text-button">"Reset"</a></div>
         </form><p class="mobile-table-hint">"Geser tabel untuk melihat seluruh kolom."</p>
-        <div class="table-scroll" role="region" aria-label="Daftar knowledge" tabindex="0"><table class="records-table"><thead><tr><th scope="col">"Judul"</th><th scope="col">"Aplikasi"</th><th scope="col">"Pembuat / waktu dibuat"</th><th scope="col">"Pengubah / waktu diubah"</th><th scope="col">"Tindakan"</th></tr></thead><tbody>{rows}</tbody></table></div>
+        <div class="table-scroll" role="region" aria-label="Daftar knowledge" tabindex="0"><table class="records-table knowledge-table"><thead><tr><th scope="col">"Judul"</th><th scope="col">"Aplikasi"</th><th scope="col">"Isi knowledge"</th><th scope="col">"Pembuat / waktu dibuat"</th><th scope="col">"Pengubah / waktu diubah"</th><th scope="col">"Tindakan"</th></tr></thead><tbody>{rows}</tbody></table></div>
         {empty.then(||view!{<div class="empty-state"><h2>"Knowledge belum ditemukan"</h2><p>"Tambahkan knowledge pertama atau sesuaikan pencarian."</p></div>})}
         <nav class="records-pagination" aria-label="Halaman knowledge"><p>{format!("Halaman {} · waktu UTC+7",list.page)}</p><div class="row-actions">{prev.map(|u|view!{<a href=u class="button secondary">"Sebelumnya"</a>})}{next.map(|u|view!{<a href=u class="button secondary">"Berikutnya"</a>})}</div></nav></section>
     }

@@ -41,6 +41,16 @@ details.record-note[open] > summary { margin-bottom: .75rem; }
 .knowledge-dialog .editor-form { padding: 0; }
 .knowledge-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; }
 .knowledge-dialog-heading h2, .knowledge-dialog-heading p { margin: .4rem 0; }
+.application-dialog { width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: clamp(1rem, 4vw, 1.5rem); overflow: auto; color: var(--ink); }
+.application-dialog::backdrop { background: rgb(14 33 31 / 55%); }
+.application-dialog form { display: grid; gap: .8rem; }
+.application-dialog :is(h2, p) { margin-top: 0; }
+.knowledge-table { min-width: 1120px; }
+.knowledge-content-cell { min-width: 18rem; max-width: 32rem; white-space: normal; line-height: 1.6; }
+.knowledge-content-cell > p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.knowledge-content-cell .knowledge-body { max-height: 24rem; overflow: auto; margin-top: .5rem; }
+.knowledge-load-more { margin-top: .35rem; }
+.knowledge-load-more summary { min-height: 40px; width: fit-content; display: flex; align-items: center; color: var(--teal); cursor: pointer; font-size: .8rem; font-weight: 600; }
 .approval-dialog::backdrop { background: rgb(14 33 31 / 55%); }
 .approval-dialog form { display: grid; gap: .8rem; }
 .approval-dialog :is(h2, p) { margin: 0; }

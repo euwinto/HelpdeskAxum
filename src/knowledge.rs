@@ -32,6 +32,7 @@ pub fn routes() -> Router<AppState> {
             "/knowledge/save",
             post(save).layer(DefaultBodyLimit::max(2 * 1024 * 1024)),
         )
+        .route("/knowledge/delete", post(delete))
 }
 fn row(r: &Row) -> Knowledge {
     Knowledge {
@@ -144,6 +145,22 @@ async fn save(
         };
         Ok(Redirect::to(&format!("/knowledge/{id}")).into_response())
     }).await
+}
+
+async fn delete(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Form(form): Form<DeleteForm>,
+) -> Result<Response, AppError> {
+    work(state, move |db| {
+        let who = require(db, &headers, MENU, true)?;
+        csrf(&who, &form.csrf)?;
+        if db.execute("DELETE FROM knowledge WHERE id=$1", &[&form.id])? == 0 {
+            return Err(AppError::missing());
+        }
+        Ok(Redirect::to("/knowledge?notice=deleted").into_response())
+    })
+    .await
 }
 
 pub fn apply_schema(

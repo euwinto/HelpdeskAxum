@@ -265,6 +265,7 @@ pub fn document(who: Identity, path: &str, page: Page, notice: Option<String>) -
 fn notice_text(code: &str) -> Option<&'static str> {
     match code {
         "saved" => Some("Perubahan berhasil disimpan."),
+        "deleted" => Some("Knowledge berhasil dihapus."),
         "role_created" => Some(
             "Role berhasil dibuat. Pilih hak aksesnya di bawah ini; role baru belum memiliki akses menu.",
         ),

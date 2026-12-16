@@ -9,11 +9,13 @@ pub fn applications(who: &Identity, rows: Vec<Application>, query: String) -> im
     let edit = who.can_edit("/applications");
     let empty = rows.is_empty();
     let count = rows.len();
-    let content=rows.into_iter().map(|app|view!{
-        <tr><td><strong>{app.code.clone()}</strong></td><td>{app.name}</td><td>{status(app.active)}</td><td>{app.records}" catatan"</td><td><div class="row-actions">
-            {edit.then(||view!{<a href=format!("/applications/{}/edit",app.id) class="text-button" aria-label=format!("Edit aplikasi {}",app.code)>"Edit"</a>})}
+    let content=rows.into_iter().map(|app|{
+        let edit_dialog=edit.then(||application_edit_dialog(who,&app));
+        view!{
+        <tr><td><strong>{app.code.clone()}</strong></td><td>{app.name.clone()}</td><td>{status(app.active)}</td><td>{app.records}" catatan"</td><td><div class="row-actions">
+            {edit_dialog}
             {(edit && app.records==0).then(||delete_form("/applications/delete",app.id,&who.csrf,format!("Hapus aplikasi {}?",app.code)))}</div></td></tr>
-    }).collect_view();
+    }}).collect_view();
     view! {
         <div class="toolbar"><p><strong>{count}</strong>" aplikasi ditampilkan"</p>{edit.then(||view!{<a href="/applications/new" class="button primary">"+ Tambah aplikasi"</a>})}</div>
         <section class="panel table-panel"><form class="search-form" action="/applications" method="get"><label for="application-search">"Cari aplikasi"</label><div><input id="application-search" name="q" type="search" value=query maxlength="100" placeholder="Kode atau nama aplikasi"/><button class="button secondary" type="submit">"Cari"</button><a href="/applications" class="text-button">"Reset"</a></div></form>
@@ -22,6 +24,37 @@ pub fn applications(who: &Identity, rows: Vec<Application>, query: String) -> im
             {empty.then(||view!{<div class="empty-state"><h2>"Aplikasi belum ditemukan"</h2><p>"Tambahkan aplikasi pertama atau gunakan kata pencarian lain."</p></div>})}
             <p class="panel-footnote">"Aplikasi yang sudah dipakai dalam TS, Knowledge atau tiket tidak dapat dihapus. Nonaktifkan untuk menghentikan pemakaian pada catatan baru."</p>
         </section>
+    }
+}
+
+fn application_edit_dialog(who: &Identity, app: &Application) -> impl IntoView {
+    let dialog_id = format!("application-edit-{}", app.id);
+    let title_id = format!("{dialog_id}-title");
+    let code_id = format!("{dialog_id}-code");
+    let name_id = format!("{dialog_id}-name");
+    view! {
+        <button type="button" class="text-button" data-open-application=dialog_id.clone()
+            aria-haspopup="dialog" aria-controls=dialog_id.clone()
+            aria-label=format!("Edit aplikasi {}",app.code)>"Edit"</button>
+        <dialog class="panel application-dialog" id=dialog_id aria-labelledby=title_id.clone()>
+            <form action="/applications/save" method="post" data-popup-validation>
+                {csrf(&who.csrf)}<input type="hidden" name="id" value=app.id/>
+                <div class="knowledge-dialog-heading"><div><span class="section-index">"Master Aplikasi"</span>
+                    <h2 id=title_id.clone()>{format!("Edit {}",app.code)}</h2>
+                    <p class="field-hint">"Perubahan aplikasi langsung digunakan pada catatan baru."</p>
+                </div><button type="button" class="button secondary" data-close-application aria-label="Tutup modal">"Tutup"</button></div>
+                <div class="field"><label for=code_id.clone()>"Kode aplikasi"</label>
+                    <input id=code_id name="code" value=app.code.clone() required maxlength="30" placeholder="Contoh: WMS" autocomplete="off"/>
+                </div>
+                <p class="field-hint">"Kode unik, maksimal 30 karakter. Huruf akan disimpan sebagai huruf besar."</p>
+                <div class="field"><label for=name_id.clone()>"Nama aplikasi"</label>
+                    <input id=name_id name="name" value=app.name.clone() required minlength="2" maxlength="120" autocomplete="off"/>
+                </div>
+                <label class="check-line"><input type="checkbox" name="active" checked=app.active/>"Aplikasi aktif"</label>
+                <div class="form-actions"><button type="button" class="button secondary" data-close-application>"Batal"</button>
+                    <button type="submit" class="button primary">"Simpan perubahan"</button></div>
+            </form>
+        </dialog>
     }
 }
 
